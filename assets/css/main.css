@@ -3378,10 +3378,23 @@ html:not(.js) .nav-toggle {
 }
 
 .doc {
+  display: flex;
+  flex-direction: column;
   background: var(--surface);
   border: 1px solid var(--rule);
   border-top: 4px solid var(--signal);
   padding: clamp(1.6rem, 2.6vw, 2.2rem);
+}
+
+.doc-media {
+  aspect-ratio: 16 / 9;
+  margin-bottom: 1.4rem;
+  border-radius: var(--r);
+}
+
+.doc .tlink {
+  margin-top: auto;
+  align-self: flex-start;
 }
 
 .doc-tag {
