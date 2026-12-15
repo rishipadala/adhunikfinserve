@@ -163,12 +163,16 @@
   $$('.nav-group').forEach(function (group) {
     var btn = $('.nav-link', group), panel = $('.nav-panel', group);
     if (!btn) return;
+    var openedByHoverAt = 0;
     var close = function () {
+      openedByHoverAt = 0;
       group.setAttribute('data-open', 'false');
       btn.setAttribute('aria-expanded', 'false');
       if (panel) panel.setAttribute('aria-hidden', 'true');
     };
-    var open = function () {
+    var open = function (fromHover) {
+      if (fromHover) openedByHoverAt = Date.now();
+      else openedByHoverAt = 0;
       group.setAttribute('data-open', 'true');
       btn.setAttribute('aria-expanded', 'true');
       if (panel) panel.setAttribute('aria-hidden', 'false');
@@ -176,9 +180,14 @@
     if (panel) panel.setAttribute('aria-hidden', group.getAttribute('data-open') !== 'true' ? 'true' : 'false');
     btn.addEventListener('click', function (e) {
       e.preventDefault();
-      group.getAttribute('data-open') === 'true' ? close() : open();
+      var isOpen = group.getAttribute('data-open') === 'true';
+      if (isOpen && (!isDesktop() || !openedByHoverAt || (Date.now() - openedByHoverAt) > 600)) {
+        close();
+      } else {
+        open(false);
+      }
     });
-    group.addEventListener('mouseenter', function () { if (isDesktop()) open(); });
+    group.addEventListener('mouseenter', function () { if (isDesktop() && group.getAttribute('data-open') !== 'true') open(true); });
     group.addEventListener('mouseleave', function () { if (isDesktop()) close(); });
     group.addEventListener('focusout', function (e) { if (isDesktop() && !group.contains(e.relatedTarget)) close(); });
     document.addEventListener('click', function (e) { if (isDesktop() && !group.contains(e.target)) close(); });

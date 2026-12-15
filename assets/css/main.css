@@ -1560,8 +1560,10 @@ html:not(.js) .nav-toggle {
 
 .figure-404 {
   color: var(--brass-lt);
-  font-family: var(--display);
-  line-height: 1;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: clamp(4.5rem, 11vw, 8rem);
+  line-height: 0.95;
 }
 
 /* ---------- 10. Sectors (photo tiles, offset grid) ---------- */
@@ -2128,10 +2130,11 @@ html:not(.js) .nav-toggle {
   display: inline-flex;
   width: fit-content;
   max-width: 100%;
-  padding: 0.45rem 0.6rem;
+  padding: 0.55rem 0.85rem;
   margin-bottom: 1rem;
   background: #fff;
-  border-radius: 2px;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px -10px rgba(10, 6, 30, 0.45);
 }
 
 .footer-brand img {
@@ -3751,6 +3754,14 @@ html:not(.js) .nav-toggle {
   color: var(--muted);
   margin-top: 0.3rem;
   max-width: 62ch;
+}
+
+.assoc dd img {
+  margin-top: 0.7rem;
+  padding: 0.35rem 0.65rem;
+  background: #ffffff;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
 }
 
 /* ---------- 27. Vibe upgrade ---------- */
