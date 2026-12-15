@@ -1,8 +1,9 @@
-# 301 Redirects from old WordPress paths to new pages
+# 301 Redirects from legacy WordPress paths to clean Cloudflare Pages routes
 /about-us       /about       301
 /about-us/*     /about       301
 /contact-us     /contact     301
 /contact-us/*   /contact     301
+/services       /corporates  301
 /services/*     /corporates  301
 /sample-page    /            301
 /sample-page/*  /            301

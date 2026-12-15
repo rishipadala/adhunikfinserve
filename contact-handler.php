@@ -20,7 +20,7 @@ function respond(bool $ok, string $message, int $code = 200, bool $jsonMode = tr
         exit;
     }
 
-    $target = $ok ? 'contact.html?sent=1' : 'contact.html?error=1';
+    $target = $ok ? '/contact?sent=1' : '/contact?error=1';
     header('Location: ' . $target, true, 303);
     exit;
 }
@@ -34,10 +34,16 @@ if (!empty($_POST['website'])) {
     respond(true, 'Thank you. Your mandate outline has been received.', 200, $acceptsJson);
 }
 
-$cleanLine = static function (string $key, int $maxLen = 200): string {
+$slice = static function (string $value, int $maxLen): string {
+    return function_exists('mb_substr')
+        ? mb_substr($value, 0, $maxLen, 'UTF-8')
+        : substr($value, 0, $maxLen);
+};
+
+$cleanLine = static function (string $key, int $maxLen = 200) use ($slice): string {
     $val = trim((string) ($_POST[$key] ?? ''));
-    $val = str_replace(["\r", "\n"], ' ', $val);
-    return mb_substr($val, 0, $maxLen, 'UTF-8');
+    $val = str_replace(["\r", "\n", "\0"], ' ', $val);
+    return $slice($val, $maxLen);
 };
 
 $name = $cleanLine('name', 120);
@@ -48,7 +54,7 @@ $interest = $cleanLine('interest', 120);
 $ticketSize = $cleanLine('ticket_size', 80);
 $sector = $cleanLine('sector', 120);
 $bankRejected = $cleanLine('bank_rejected', 120);
-$message = mb_substr(trim((string) ($_POST['message'] ?? '')), 0, 4000, 'UTF-8');
+$message = $slice(trim((string) ($_POST['message'] ?? '')), 4000);
 
 $phoneDigits = preg_replace('/\D+/', '', $phone);
 if (
@@ -63,6 +69,7 @@ if (
 }
 
 $subject = sprintf('Mandate enquiry: %s (%s) - %s', $interest, $ticketSize, $name);
+$encodedSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
 
 $body = implode("\r\n", [
     'New mandate enquiry from adhunikfinserve.com',
@@ -83,16 +90,17 @@ $body = implode("\r\n", [
 $headers = [
     'MIME-Version: 1.0',
     'Content-Type: text/plain; charset=UTF-8',
+    'Content-Transfer-Encoding: 8bit',
     'From: Adhunik Finserve Website <' . $fromAddress . '>',
     'Reply-To: ' . $email,
     'X-Mailer: PHP/' . PHP_VERSION,
 ];
 
-$sent = @mail($recipient, $subject, $body, implode("\r\n", $headers), '-f' . $fromAddress);
+$sent = @mail($recipient, $encodedSubject, $body, implode("\r\n", $headers), '-f' . $fromAddress);
 
 if (!$sent) {
     // Retry without -f flag in case shared cPanel PHP restricts sendmail -f
-    $sent = @mail($recipient, $subject, $body, implode("\r\n", $headers));
+    $sent = @mail($recipient, $encodedSubject, $body, implode("\r\n", $headers));
 }
 
 if (!$sent) {

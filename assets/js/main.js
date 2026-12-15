@@ -8,6 +8,43 @@
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
 
+  /* Local static servers (e.g. VS Code Live Server on :5500) do not rewrite
+     extensionless routes (/about -> /about.html). Probe at most once per
+     session on localhost and append .html only when needed. */
+  if (/^(127\.0\.0\.1|localhost)$/i.test(window.location.hostname) && typeof window.fetch === 'function') {
+    var localRoutes = {
+      '/': '/index.html',
+      '/about': '/about.html',
+      '/why-adhunik': '/why-adhunik.html',
+      '/corporates': '/corporates.html',
+      '/contact': '/contact.html',
+      '/retail': '/retail.html'
+    };
+    var rewriteLocalLinks = function () {
+      $$('a[href]').forEach(function (a) {
+        var raw = a.getAttribute('href');
+        if (!raw || raw.charAt(0) !== '/' || raw.indexOf('//') === 0) return;
+        var m = raw.match(/^([^?#]+)(\?[^#]*)?(#.*)?$/);
+        if (!m) return;
+        var mapped = localRoutes[m[1]];
+        if (mapped) a.setAttribute('href', mapped + (m[2] || '') + (m[3] || ''));
+      });
+    };
+    var cachedMode = null;
+    try { cachedMode = window.sessionStorage.getItem('afa_local_ext'); } catch (e) { }
+    if (cachedMode === '.html') {
+      rewriteLocalLinks();
+    } else if (cachedMode === null) {
+      window.addEventListener('load', function () {
+        window.fetch('/about', { method: 'HEAD' }).then(function (res) {
+          var ext = res.status === 404 ? '.html' : '';
+          try { window.sessionStorage.setItem('afa_local_ext', ext); } catch (e) { }
+          if (ext) rewriteLocalLinks();
+        }).catch(function () { });
+      });
+    }
+  }
+
   /* Remote editorial photography should never leave a broken-image glyph in
      an otherwise deliberate layout. The surrounding frame retains its crop
      and tonal fallback when a third-party image host is unavailable. */
@@ -25,36 +62,19 @@
     });
   });
 
-  requestAnimationFrame(function () { document.documentElement.classList.add('is-ready'); });
-
-  /* Lenis smooth scroll (optional; fine-pointer desktop devices only so native
-     touch momentum is never hijacked) */
   /* One breakpoint constant shared by CSS and all JS gates: 1024px. */
   var DESKTOP_MIN = 1024;
   var DESKTOP_QUERY = '(min-width: ' + DESKTOP_MIN + 'px) and (hover: hover) and (pointer: fine)';
   var TOUCH_QUERY = 'not all and ' + DESKTOP_QUERY;
   var desktopPointer = window.matchMedia(DESKTOP_QUERY);
   var touchPointer = window.matchMedia(TOUCH_QUERY);
-  var desktopMotion = window.matchMedia(DESKTOP_QUERY + ' and (prefers-reduced-motion: no-preference)');
   var gsapApi = window.gsap;
   var scrollTriggerApi = window.ScrollTrigger;
   var hasGsapLibrary = Boolean(gsapApi && typeof gsapApi === 'object' &&
     typeof scrollTriggerApi === 'function' && typeof gsapApi.registerPlugin === 'function');
 
+  /* Use native compositor scrolling (no wheel-hijack lag). */
   var lenis = null;
-  if (desktopMotion.matches && typeof window.Lenis === 'function') {
-    lenis = new window.Lenis({ duration: 1.05, smoothWheel: true });
-    if (gsapApi && gsapApi.ticker && typeof gsapApi.ticker.add === 'function') {
-      lenis.on('scroll', function () {
-        if (window.ScrollTrigger && typeof window.ScrollTrigger.update === 'function') window.ScrollTrigger.update();
-      });
-      gsapApi.ticker.add(function (t) { lenis.raf(t * 1000); });
-      if (typeof gsapApi.ticker.lagSmoothing === 'function') gsapApi.ticker.lagSmoothing(0);
-    } else {
-      var raf = function (t) { lenis.raf(t); requestAnimationFrame(raf); };
-      requestAnimationFrame(raf);
-    }
-  }
 
   if (hasGsapLibrary) {
     gsapApi.registerPlugin(scrollTriggerApi);
@@ -298,10 +318,11 @@
       track.style.setProperty('--roster-shift', '-' + setWidth + 'px');
       currentCopies = copies;
       currentSetWidth = setWidth;
-      track.offsetWidth;
-      track.setAttribute('data-loop-ready', 'true');
+      requestAnimationFrame(function () {
+        track.setAttribute('data-loop-ready', 'true');
+      });
     };
-    rebuildMarquee();
+    requestAnimationFrame(rebuildMarquee);
     if (typeof ResizeObserver !== 'undefined') {
       roster._marqueeResizeObserver = new ResizeObserver(rebuildMarquee);
       roster._marqueeResizeObserver.observe(roster);
@@ -401,32 +422,7 @@
     }
   }
 
-  /* Capability photo clip reveals (cheap IO; CSS animates) + gentle parallax */
-  if ('IntersectionObserver' in window && !reduced) {
-    document.documentElement.classList.add('js-clip');
-    var clipIO = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting) { en.target.classList.add('is-inview'); clipIO.unobserve(en.target); }
-      });
-    }, { threshold: 0.25 });
-    $$('.cap-panel').forEach(function (p) { clipIO.observe(p); });
-  }
-  if (hasGSAP && desktopPointer.matches) {
-    $$('.cap-panel .ph img').forEach(function (img) {
-      gsapApi.fromTo(img, { yPercent: -4 }, { yPercent: 4, ease: 'none',
-        scrollTrigger: { trigger: img.closest('.cap-panel'), start: 'top bottom', end: 'bottom top', scrub: true } });
-    });
-    $$('.interlude-bg img').forEach(function (img) {
-      gsapApi.fromTo(img, { yPercent: -5, scale: 1.06 }, {
-        yPercent: 5, scale: 1.06, ease: 'none',
-        scrollTrigger: { trigger: img.closest('.interlude'), start: 'top bottom', end: 'bottom top', scrub: true } });
-    });
-    $$('.chapter-photo img').forEach(function (img) {
-      gsapApi.fromTo(img, { yPercent: -5, scale: 1.05 }, {
-        yPercent: 5, scale: 1.05, ease: 'none',
-        scrollTrigger: { trigger: img.closest('.chapter'), start: 'top bottom', end: 'bottom top', scrub: true } });
-    });
-  }
+  /* Lightweight section transitions (removed per-image scrub listeners to keep scroll 60fps) */
 
   /* Corporate finance jump menu: highlight the section at the reading line
      and reveal the active link in the horizontal touch rail. */
@@ -666,14 +662,16 @@
             item.style.zIndex = String(i + 1);
             var img = $('.takeover-bg img', item);
             if (img && typeof img.decode === 'function') {
-              img.decode().catch(function () {});
+              img.decode().catch(function () { });
             }
           });
-          var ttl = gsapApi.timeline({ scrollTrigger: {
-            trigger: '.takeover-pin', start: 'top top',
-            end: '+=' + ((items.length - 1) * 100) + '%',
-            pin: true, scrub: 0.5, anticipatePin: 1, invalidateOnRefresh: true
-          } });
+          var ttl = gsapApi.timeline({
+            scrollTrigger: {
+              trigger: '.takeover-pin', start: 'top top',
+              end: '+=' + ((items.length - 1) * 100) + '%',
+              pin: true, scrub: 0.5, anticipatePin: 1, invalidateOnRefresh: true
+            }
+          });
           items.forEach(function (item, i) {
             if (i === 0) return;
             var pos = i - 1;
@@ -749,7 +747,7 @@
         var img = $('.takeover-bg img', item);
         if (!img) return;
         if (img.getAttribute('loading') === 'lazy') img.setAttribute('loading', 'eager');
-        if (typeof img.decode === 'function') img.decode().catch(function () {});
+        if (typeof img.decode === 'function') img.decode().catch(function () { });
       });
       if (preloader) {
         preloader.disconnect();
@@ -926,23 +924,29 @@
     document.fonts.ready.then(scheduleProfileAnchor);
   }
 
-  /* Scroll reveals (works with or without GSAP) */
+  /* Scroll reveals: mark anything already in/above the initial viewport
+     synchronously before adding .is-ready so reload has zero flash/flicker. */
   var revealEls = $$('[data-reveal]');
   if (revealEls.length) {
-    $$('.tile-grid, .figures, .team-grid, .steps, .why-facts').forEach(function (c) {
-      $$(':scope > [data-reveal]', c).forEach(function (item, idx) {
-        if (!item.style.getPropertyValue('--d')) item.style.setProperty('--d', String(idx));
-      });
-    });
     if ('IntersectionObserver' in window && !reduced) {
+      var viewCut = window.innerHeight * 1.1;
       var ro = new IntersectionObserver(function (entries) {
         entries.forEach(function (en) {
           if (en.isIntersecting) { en.target.classList.add('is-in'); ro.unobserve(en.target); }
         });
-      }, { threshold: 0.08, rootMargin: '0px 0px -25px 0px' });
-      revealEls.forEach(function (el) { ro.observe(el); });
-    } else { revealEls.forEach(function (el) { el.classList.add('is-in'); }); }
+      }, { threshold: 0.04, rootMargin: '0px 0px 40px 0px' });
+      revealEls.forEach(function (el) {
+        if (el.getBoundingClientRect().top <= viewCut) {
+          el.classList.add('is-in');
+        } else {
+          ro.observe(el);
+        }
+      });
+    } else {
+      revealEls.forEach(function (el) { el.classList.add('is-in'); });
+    }
   }
+  document.documentElement.classList.add('is-ready');
 
   /* Enquiry form (cPanel PHP handler with mailto fallback for static preview) */
   var form = $('#enquiry');
@@ -950,7 +954,7 @@
     form.noValidate = true;
     var status = $('.form-status', form);
     var submitBtn = $('button[type="submit"]', form);
-    var formAction = form.getAttribute('action') || 'contact-handler.php';
+    var formAction = form.getAttribute('action') || '/contact-handler.php';
     var mailtoRecipient = form.getAttribute('data-mailto') || (formAction.match(/^mailto:([^?]+)/i) || [])[1] || 'srsharma@adhunikfinserve.com';
     var setError = function (field, message) {
       var input = $('input, textarea, select', field), slot = $('.field-error', field);
@@ -998,6 +1002,21 @@
     };
     if (window.location.search.indexOf('sent=1') !== -1) {
       show('Thank you. Your mandate outline has been received; our advisory desk will respond within one business day.');
+    } else if (window.location.search.indexOf('error=1') !== -1) {
+      show('We could not send your enquiry automatically. Please verify your details or write directly to ' + mailtoRecipient + '.');
+    }
+    if (typeof window.URLSearchParams === 'function') {
+      var preService = new window.URLSearchParams(window.location.search).get('service');
+      var interestSelect = $('#f-interest', form);
+      if (preService && interestSelect) {
+        Array.prototype.some.call(interestSelect.options, function (opt) {
+          if (opt.value === preService || opt.text === preService) {
+            interestSelect.value = opt.value || opt.text;
+            return true;
+          }
+          return false;
+        });
+      }
     }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
