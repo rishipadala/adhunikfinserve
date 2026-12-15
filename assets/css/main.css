@@ -3386,10 +3386,53 @@ html:not(.js) .nav-toggle {
   padding: clamp(1.6rem, 2.6vw, 2.2rem);
 }
 
+.doc--media {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  box-shadow: 0 14px 34px -22px rgba(22, 15, 61, 0.28);
+  transition: transform 0.28s var(--ease), box-shadow 0.28s var(--ease), border-color 0.28s var(--ease);
+}
+
+.doc--media:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 22px 44px -24px rgba(22, 15, 61, 0.36);
+  border-color: var(--accent);
+}
+
 .doc-media {
+  position: relative;
   aspect-ratio: 16 / 9;
-  margin-bottom: 1.4rem;
-  border-radius: var(--r);
+  margin: 0;
+  background: var(--deep-3);
+  overflow: hidden;
+}
+
+.doc-media img {
+  transition: transform 0.5s var(--ease);
+}
+
+.doc--media:hover .doc-media img {
+  transform: scale(1.03);
+}
+
+.doc-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(22, 15, 61, 0.16) 0%, rgba(22, 15, 61, 0) 42%, rgba(255, 255, 255, 0.58) 80%, #ffffff 100%);
+}
+
+.doc-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  padding: 0.35rem clamp(1.6rem, 2.6vw, 2.2rem) clamp(1.6rem, 2.6vw, 2.2rem);
+}
+
+.doc--media .ac-body {
+  padding-bottom: 1.4rem;
 }
 
 .doc .tlink {
