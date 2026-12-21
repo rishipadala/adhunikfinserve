@@ -1,4 +1,4 @@
-/* Adhunik Finserve — behaviour. Progressive enhancement: content is
+/* Adhunik Finserve: behaviour. Progressive enhancement: content is
    complete before this runs. GSAP/Lenis (CDN) are optional extras. */
 (function () {
   'use strict';
@@ -210,14 +210,19 @@
      scroll (double easing + lost sticky-region offsets). Route them through
      lenis.scrollTo with the site header plus any page-local sticky navigation;
      without Lenis, CSS scroll-padding/scroll-margin applies untouched. */
-  var HEADER_OFFSET = 74;
-  var corporateAnchorIds = ['domestic', 'international', 'rating', 'stress', 'process'];
+  var getHeaderHeight = function () {
+    var hdr = $('.site-header');
+    return hdr ? Math.round(hdr.getBoundingClientRect().height) : 82;
+  };
+  var HEADER_OFFSET = getHeaderHeight() + 18;
+  var corporateAnchorIds = ['domestic', 'equity', 'stress', 'cfo-risk', 'process', 'bfsi', 'rating', 'international'];
   var getAnchorOffset = function (target) {
+    var base = getHeaderHeight() + 18;
     if (!target || !document.body.classList.contains('corporate-page') || corporateAnchorIds.indexOf(target.id) === -1) {
-      return HEADER_OFFSET;
+      return base;
     }
     var jump = $('.corp-jump');
-    return HEADER_OFFSET + (jump ? jump.getBoundingClientRect().height : 0) + 12;
+    return getHeaderHeight() + (jump ? jump.getBoundingClientRect().height : 0) + 16;
   };
   var lenisActive = function () { return Boolean(lenis && typeof lenis.scrollTo === 'function'); };
   document.addEventListener('click', function (e) {
@@ -577,21 +582,23 @@
       if (!stageImage || !chapterImage) return;
       var nextSource = chapterImage.getAttribute('src');
       if (!nextSource || stageImage.getAttribute('src') === nextSource) return;
-      stageImage.classList.remove('is-active');
-      stageImage.classList.remove('is-unavailable');
-      var stageFrame = stageImage.closest('.chapter-stage');
-      if (stageFrame) stageFrame.classList.remove('media-unavailable');
-      stageImage.addEventListener('load', function onStageLoad() {
+      var token = (stageImage._swapToken = (stageImage._swapToken || 0) + 1);
+      var loader = new Image();
+      loader.onload = function () {
+        if (stageImage._swapToken !== token) return;
+        stageImage.classList.remove('is-unavailable');
+        var stageFrame = stageImage.closest('.chapter-stage');
+        if (stageFrame) stageFrame.classList.remove('media-unavailable');
+        stageImage.setAttribute('src', nextSource);
         stageImage.classList.add('is-active');
-        stageImage.removeEventListener('load', onStageLoad);
-      });
-      stageImage.setAttribute('src', nextSource);
+      };
+      loader.src = nextSource;
     };
 
     if ('IntersectionObserver' in window) {
       var chDesktopIO = new IntersectionObserver(function (entries) {
         entries.forEach(function (en) { if (en.isIntersecting) setActive(en.target.id); });
-      }, { rootMargin: '-30% 0px -30% 0px' });
+      }, { rootMargin: '-12% 0px -65% 0px' });
       var chTouchIO = new IntersectionObserver(function (entries) {
         entries.forEach(function (en) { if (en.isIntersecting) setActive(en.target.id); });
       }, { rootMargin: '-45% 0px -45% 0px' });
@@ -697,24 +704,8 @@
         }
       }
 
-      /* Sectors rail: pinned horizontal scroll */
-      var railSec = $('.sectors-rail');
-      if (railSec) {
-        var track = $('.tile-grid', railSec), shell = $('.shell', railSec);
-        if (track && shell) {
-          railSec.classList.add('is-pinned');
-          var dist = function () { return Math.max(0, track.scrollWidth - shell.clientWidth); };
-          gsapApi.to(track, {
-            x: function () { return -dist(); },
-            ease: 'none',
-            scrollTrigger: {
-              trigger: railSec, start: 'top top',
-              end: function () { return '+=' + dist(); },
-              pin: true, scrub: 1, anticipatePin: 1, invalidateOnRefresh: true
-            }
-          });
-        }
-      }
+      /* Sectors grid uses native CSS sticky horizontal rail (below) so it can never overlap Services. */
+      var railSec = null, track = null;
 
       /* Why Adhunik page: sticky chapter-stage photo column (desktop only) */
       var chLayout = $('.chapter-layout');
@@ -733,6 +724,60 @@
       };
     });
   }
+
+  /* Native sticky horizontal Sectors rail: bounded strictly in normal flow,
+     zero GSAP pin-spacers, impossible to overlap neighbouring sections. */
+  (function () {
+    var wrap = $('.sectors-rail-wrap');
+    if (!wrap) return;
+    var viewport = $('.sectors-viewport', wrap);
+    var track = $('.tile-grid', wrap);
+    if (!viewport || !track) return;
+    var dist = 0, ticking = false;
+    var isDesktop = function () { return desktopPointer.matches && !reduced; };
+    var measure = function () {
+      if (!isDesktop()) {
+        wrap.style.removeProperty('--sectors-dist');
+        track.style.transform = '';
+        dist = 0;
+        return;
+      }
+      var stage = $('.sectors-rail-stage', wrap) || viewport;
+      var prevTransform = track.style.transform;
+      track.style.transform = '';
+      var trackRect = track.getBoundingClientRect();
+      dist = Math.max(0, Math.ceil(trackRect.right - stage.clientWidth));
+      track.style.transform = prevTransform;
+      wrap.style.setProperty('--sectors-dist', dist + 'px');
+      update();
+    };
+    var update = function () {
+      ticking = false;
+      if (!isDesktop() || dist <= 0) { track.style.transform = ''; return; }
+      var hdrH = getHeaderHeight();
+      var start = wrap.getBoundingClientRect().top + window.scrollY - hdrH;
+      var p = (window.scrollY - start) / dist;
+      if (p < 0) p = 0;
+      else if (p > 1) p = 1;
+      track.style.transform = 'translate3d(' + (-p * dist).toFixed(2) + 'px, 0, 0)';
+    };
+    var onScroll = function () {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', measure, { passive: true });
+    window.addEventListener('load', measure);
+    if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
+      document.fonts.ready.then(measure);
+    }
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(measure).observe(viewport);
+    }
+    measure();
+  })();
 
   (function () {
     var takeover = $('.takeover');
@@ -909,11 +954,10 @@
     var target = document.getElementById(id);
     var profile = target ? target.closest('[data-team-member]') : null;
     if (!target || (!profile && target.id !== 'team')) return;
-    if (lenisActive()) lenis.scrollTo(target, { offset: -HEADER_OFFSET, immediate: true });
+    var anchorOffset = getHeaderHeight() + 28;
+    if (lenisActive()) lenis.scrollTo(target, { offset: -anchorOffset, immediate: true });
     else {
-      var rootStyle = window.getComputedStyle(document.documentElement);
-      var offset = parseFloat(rootStyle.scrollPaddingTop) || HEADER_OFFSET;
-      window.scrollTo({ top: window.scrollY + target.getBoundingClientRect().top - offset, behavior: 'instant' });
+      window.scrollTo({ top: window.scrollY + target.getBoundingClientRect().top - anchorOffset, behavior: 'instant' });
     }
     if (profile) profile.focus({ preventScroll: true });
   };
@@ -992,7 +1036,7 @@
     };
     var show = function (message) { if (status) { status.textContent = message; status.hidden = false; } };
     var openMailtoFallback = function (data) {
-      var subject = 'Mandate enquiry: ' + (data.interest || 'Advisory') + ' (' + (data.ticket_size || 'Unspecified') + ') — ' + (data.name || 'Website');
+      var subject = 'Mandate enquiry: ' + (data.interest || 'Advisory') + ' (' + (data.ticket_size || 'Unspecified') + ') - ' + (data.name || 'Website');
       var lines = [
         'Name: ' + (data.name || ''),
         'Company: ' + (data.company || 'Not specified'),
@@ -1068,6 +1112,35 @@
         openMailtoFallback(data);
       });
     });
+  }
+
+  /* Subtle scroll-linked horizontal drift for the About us mantra plate. */
+  var driftEls = $$('[data-mantra-drift]');
+  if (driftEls.length && !reduced) {
+    var driftTick = false;
+    var updateDrift = function () {
+      driftTick = false;
+      var vh = window.innerHeight || 900;
+      driftEls.forEach(function (el) {
+        if (window.innerWidth < 768) {
+          el.style.transform = '';
+          return;
+        }
+        var r = el.getBoundingClientRect();
+        var progress = (vh - r.top) / (vh + r.height);
+        progress = Math.max(0, Math.min(1, progress));
+        var x = ((progress - 0.5) * 44).toFixed(1);
+        el.style.transform = 'translate3d(' + x + 'px, 0, 0)';
+      });
+    };
+    window.addEventListener('scroll', function () {
+      if (!driftTick) {
+        driftTick = true;
+        window.requestAnimationFrame(updateDrift);
+      }
+    }, { passive: true });
+    window.addEventListener('resize', updateDrift, { passive: true });
+    updateDrift();
   }
 
   $$('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
