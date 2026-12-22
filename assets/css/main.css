@@ -1425,7 +1425,29 @@ html:not(.js) .nav-toggle {
 }
 
 .cap--light .cap-panel {
-  border-color: var(--rule);
+  border-color: rgba(64, 48, 136, 0.22);
+  padding-top: 1.45rem;
+}
+
+.cap--light .cap-panel h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+  font-size: clamp(1.68rem, 2.35vw, 2.18rem);
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  max-width: none;
+}
+
+.cap--light .cap-no {
+  flex: 0 0 auto;
+  font-family: var(--sans);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--signal);
 }
 
 .cap--light .cap-panel h3 .n {
@@ -2575,11 +2597,27 @@ html:not(.js) .nav-toggle {
   grid-template-columns: 136px minmax(0, 1fr);
   gap: 1.25rem;
   padding: 1.4rem;
-  align-items: start;
+  align-items: stretch;
+}
+
+.person--compact .person-photo {
+  align-self: start;
+  width: 100%;
 }
 
 .person--compact .person-body {
   padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.person--compact .person-snip {
+  margin-bottom: 1.15rem;
+}
+
+.person--compact .person-link {
+  margin-top: auto;
+  align-self: flex-start;
 }
 
 .person--compact .person-name {
@@ -3395,7 +3433,7 @@ html:not(.js) .nav-toggle {
   max-width: 66ch;
 }
 
-.advisory-group + .advisory-group {
+.advisory-group+.advisory-group {
   margin-top: clamp(2.5rem, 4.5vw, 3.5rem);
   padding-top: clamp(2rem, 3.5vw, 2.75rem);
   border-top: 1px solid var(--rule);
@@ -4051,7 +4089,7 @@ html:not(.js) .nav-toggle {
   box-shadow: 0 12px 32px -26px rgba(22, 15, 61, 0.28);
 }
 
-.why-rows li + li {
+.why-rows li+li {
   border-top: 1px solid rgba(64, 48, 136, 0.16);
 }
 
@@ -4125,6 +4163,7 @@ html:not(.js) .nav-toggle {
 }
 
 @media (hover: hover) and (pointer: fine) {
+
   .why-rows a:hover,
   .why-rows a:focus-visible {
     background-color: #f8f7fd;
@@ -4449,7 +4488,7 @@ html:not(.js) .nav-toggle {
     will-change: transform;
   }
 
-  .sectors-rail-wrap .tile-grid > li {
+  .sectors-rail-wrap .tile-grid>li {
     flex: 0 0 clamp(300px, 28vw, 390px);
     transform: none;
   }
@@ -5193,7 +5232,7 @@ html:not(.js) .nav-toggle {
   color: var(--ink);
 }
 
-.fd-sticky-note p + p {
+.fd-sticky-note p+p {
   margin-top: 0.35rem;
   font-size: var(--fs-sm);
   line-height: 1.55;
@@ -5334,12 +5373,14 @@ html:not(.js) .nav-toggle {
   from {
     transform: translate3d(0, 0, 0);
   }
+
   to {
     transform: translate3d(-50%, 0, 0);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .top-mantra::before,
   .top-mantra::after {
     display: none;
@@ -5532,4 +5573,13 @@ html:not(.js) .nav-toggle {
   .vm-cards-wrap {
     margin-top: -4.2rem;
   }
+}
+
+/* ---------- Homepage: Service cards ---------- */
+.cap-panel .cap-desc {
+  margin-top: 0.7rem;
+  font-size: clamp(0.98rem, 1.08vw, 1.04rem);
+  line-height: 1.62;
+  color: var(--ink-soft);
+  max-width: 60ch;
 }
