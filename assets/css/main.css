@@ -774,7 +774,7 @@ img.is-unavailable {
     opacity: 1;
     visibility: visible;
     transform: none;
-    max-height: 320px;
+    max-height: 520px;
     padding: 0.35rem 0 0.85rem;
   }
 
@@ -5171,6 +5171,64 @@ html:not(.js) .nav-toggle {
 
 .cap-sticky .tlink {
   margin-top: 1.4rem;
+}
+
+/* Finance Doctor tagline: understated note inside homepage Services column */
+.fd-sticky-note {
+  margin-top: 1.5rem;
+  padding-left: 1rem;
+  border-left: 3px solid var(--signal);
+  max-width: 34ch;
+}
+
+.fd-sticky-title {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 1.18rem;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.fd-sticky-note p + p {
+  margin-top: 0.35rem;
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* Services page: calm editorial intro before divisions A-D */
+.fd-intro-grid {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.72fr) minmax(0, 1.28fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: start;
+}
+
+.fd-intro-grid h2 {
+  max-width: 14ch;
+}
+
+.fd-intro-copy {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 62ch;
+}
+
+.fd-intro-copy p {
+  font-size: var(--fs-lead);
+  line-height: 1.62;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 899.98px) {
+  .fd-intro-grid {
+    grid-template-columns: 1fr;
+    gap: 1.1rem;
+  }
+
+  .fd-intro-grid h2 {
+    max-width: none;
+  }
 }
 
 /* Homepage slim top mantra strip (directly before hero, shlok only) */
