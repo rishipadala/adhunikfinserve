@@ -1442,11 +1442,11 @@ html:not(.js) .nav-toggle {
 
 .cap--light .cap-no {
   flex: 0 0 auto;
+  width: 1.15ch;
   font-family: var(--sans);
   font-size: 0.92rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  font-variant-numeric: tabular-nums;
   color: var(--signal);
 }
 
@@ -5575,11 +5575,216 @@ html:not(.js) .nav-toggle {
   }
 }
 
-/* ---------- Homepage: Service cards ---------- */
+/* ---------- Homepage: Service cards (accordion) ---------- */
+.cap-panels.svc-accordion {
+  gap: 0;
+}
+
+.cap--light .cap-panel.svc-ac-item {
+  border-color: rgba(64, 48, 136, 0.2);
+  padding-top: 0;
+}
+
+.cap--light .cap-panel.svc-ac-item:last-child {
+  border-bottom: 1px solid rgba(64, 48, 136, 0.2);
+  padding-bottom: 0;
+}
+
+.cap--light .cap-panel.svc-ac-item h3 {
+  display: block;
+  margin: 0;
+  max-width: none;
+}
+
+.svc-ac-trigger {
+  padding: clamp(1.15rem, 1.9vw, 1.45rem) 0;
+  gap: 1.25rem;
+  color: var(--ink);
+  transition: color 0.2s var(--ease);
+}
+
+.svc-ac-trigger:hover,
+.svc-ac-trigger[aria-expanded="true"] {
+  color: var(--accent);
+}
+
+.svc-ac-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.85rem;
+  font-family: var(--display);
+  font-size: clamp(1.55rem, 2.25vw, 2.1rem);
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  text-align: left;
+}
+
+.svc-ac-trigger .ac-sign {
+  width: 17px;
+  height: 17px;
+  color: var(--accent);
+}
+
+.svc-ac-trigger .ac-sign::before {
+  top: 7.5px;
+  width: 17px;
+}
+
+.svc-ac-trigger .ac-sign::after {
+  left: 7.5px;
+  height: 17px;
+}
+
+.svc-ac-body {
+  padding: 0 0 clamp(1.5rem, 2.5vw, 2rem);
+}
+
 .cap-panel .cap-desc {
-  margin-top: 0.7rem;
+  margin-top: 0;
   font-size: clamp(0.98rem, 1.08vw, 1.04rem);
   line-height: 1.62;
   color: var(--ink-soft);
   max-width: 60ch;
+}
+
+.svc-ac-body .ph {
+  margin-top: 1.05rem;
+}
+
+.svc-ac-body .tlink {
+  margin-top: 1rem;
+}
+
+/* ---------- Homepage: Why Adhunik editorial typographic split (words only) ---------- */
+.why-band {
+  padding-block: clamp(3.6rem, 6vw, 5.2rem);
+}
+
+.why-editorial {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.78fr) minmax(0, 1.22fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+}
+
+.why-editorial-side h2 {
+  max-width: 14ch;
+}
+
+.why-editorial-side .pull-line {
+  margin-top: clamp(1.2rem, 2vw, 1.6rem);
+  font-size: clamp(0.95rem, 1.05vw, 1rem);
+  max-width: 34ch;
+}
+
+.why-editorial-side .why-more {
+  margin-top: 1.25rem;
+}
+
+.why-type-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid rgba(64, 48, 136, 0.22);
+}
+
+.why-type-list li {
+  border-bottom: 1px solid rgba(64, 48, 136, 0.22);
+  transition: opacity 0.25s var(--ease);
+}
+
+.why-type-list a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 26px;
+  align-items: center;
+  column-gap: clamp(0.6rem, 1.4vw, 1.1rem);
+  padding: clamp(0.95rem, 1.45vw, 1.2rem) 0.2rem;
+  text-decoration: none;
+  position: relative;
+}
+
+.why-type-list a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 0;
+  height: 1.5px;
+  background: var(--signal);
+  transition: width 0.32s var(--ease);
+}
+
+.why-type-title {
+  font-family: var(--display);
+  font-size: clamp(1.4rem, 2.25vw, 2rem);
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  transition: color 0.22s var(--ease), transform 0.28s var(--ease);
+}
+
+.why-type-arrow {
+  justify-self: end;
+  font-family: var(--sans);
+  font-size: 1.15rem;
+  color: var(--accent);
+  opacity: 0.38;
+  transform: translateX(-4px);
+  transition: opacity 0.24s var(--ease), transform 0.24s var(--ease), color 0.24s var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .why-type-list:hover li:not(:hover) {
+    opacity: 0.4;
+  }
+
+  .why-type-list a:hover::after,
+  .why-type-list a:focus-visible::after {
+    width: 100%;
+  }
+
+  .why-type-list a:hover .why-type-title,
+  .why-type-list a:focus-visible .why-type-title {
+    color: var(--accent);
+    transform: translateX(4px);
+  }
+
+  .why-type-list a:hover .why-type-arrow,
+  .why-type-list a:focus-visible .why-type-arrow {
+    opacity: 1;
+    color: var(--signal);
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 899.98px) {
+  .why-editorial {
+    grid-template-columns: 1fr;
+    gap: 1.6rem;
+    align-items: start;
+  }
+
+  .why-editorial-side h2 {
+    max-width: none;
+  }
+
+  .why-editorial-side .pull-line {
+    max-width: none;
+  }
+
+  .why-type-list a {
+    grid-template-columns: minmax(0, 1fr) 20px;
+    padding: 0.85rem 0;
+  }
+
+  .why-type-title {
+    font-size: clamp(1.22rem, 5vw, 1.5rem);
+  }
+
+  .why-type-arrow {
+    opacity: 0.7;
+    transform: none;
+  }
 }

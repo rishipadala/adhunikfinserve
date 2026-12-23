@@ -284,6 +284,18 @@
     panel.inert = !initiallyOpen;
     trigger.addEventListener('click', function () {
       var open = trigger.getAttribute('aria-expanded') === 'true';
+      var accordion = trigger.closest('.accordion');
+      if (!open && accordion && accordion.getAttribute('data-single') === 'true') {
+        $$('.ac-trigger', accordion).forEach(function (other) {
+          if (other === trigger) return;
+          var otherPanel = document.getElementById(other.getAttribute('aria-controls'));
+          other.setAttribute('aria-expanded', 'false');
+          if (otherPanel) {
+            otherPanel.setAttribute('aria-hidden', 'true');
+            otherPanel.inert = true;
+          }
+        });
+      }
       trigger.setAttribute('aria-expanded', String(!open));
       panel.setAttribute('aria-hidden', String(open));
       panel.inert = open;
